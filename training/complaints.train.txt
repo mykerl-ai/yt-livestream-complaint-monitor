@@ -1,0 +1,52 @@
+__label__audio_issue We can't hear the pastor
+__label__audio_issue No sound
+__label__audio_issue There is no audio
+__label__audio_issue The sound is too low
+__label__audio_issue Volume is low
+__label__audio_issue Volume please
+__label__audio_issue Sound please
+__label__audio_issue Increase the volume please
+__label__audio_issue Can you put more volume please
+__label__audio_issue Turn the volume up
+__label__audio_issue Make it louder
+__label__audio_issue We need more volume
+__label__audio_issue The mic is off
+__label__audio_issue Audio is cracking
+__label__audio_issue The sound is breaking
+__label__audio_issue We no dey hear
+__label__audio_issue Sound no dey
+__label__audio_issue Voice is too low
+__label__video_issue Black screen
+__label__video_issue The screen is blank
+__label__video_issue We can't see anything
+__label__video_issue No video
+__label__video_issue The camera is off
+__label__video_issue Nothing is showing
+__label__lag_buffering The livestream is lagging
+__label__lag_buffering The stream is buffering
+__label__lag_buffering The video is freezing
+__label__lag_buffering It is hanging
+__label__lag_buffering Network is bad
+__label__lag_buffering Network
+__label__lag_buffering Network problem
+__label__lag_buffering Bad network
+__label__lag_buffering The stream keeps stopping
+__label__projection_issue Bible verse is not showing
+__label__projection_issue Lyrics are not showing
+__label__projection_issue Slides are not showing
+__label__projection_issue The scripture is missing
+__label__translation_issue We can't hear the interpreter
+__label__translation_issue Translation audio is missing
+__label__translation_issue Interpreter sound is low
+__label__spam_or_abuse Click this link for giveaway
+__label__spam_or_abuse Send money to this number
+__label__spam_or_abuse Crypto investment opportunity
+__label__normal Amen
+__label__normal Hallelujah
+__label__normal God bless you
+__label__normal Watching from Benin
+__label__normal Good morning church
+__label__normal Powerful message
+__label__normal Thank you Jesus
+__label__normal I am blessed
+__label__normal Praise God

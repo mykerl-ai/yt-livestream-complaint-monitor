@@ -1,0 +1,1111 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>YouTube Livestream Complaint Monitor</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family:
+          Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+          "Segoe UI", sans-serif;
+        --bg: #11100e;
+        --paper: #f4f0e8;
+        --paper-soft: #e9e2d6;
+        --ink: #f8f3ea;
+        --ink-dark: #171614;
+        --muted: #afa79b;
+        --line: rgba(244, 240, 232, 0.15);
+        --line-dark: rgba(23, 22, 20, 0.16);
+        --red: #ff4d3d;
+        --red-soft: #3a1714;
+        --amber: #f2b84b;
+        --amber-soft: #3a2a12;
+        --teal: #2fd0b4;
+        --teal-soft: #12352f;
+        --blue: #73a7ff;
+        --blue-soft: #14243f;
+        --green: #78d66f;
+        --green-soft: #173218;
+        --shadow: 0 24px 70px rgba(0, 0, 0, 0.34);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        min-height: 100vh;
+        margin: 0;
+        background:
+          linear-gradient(90deg, rgba(244, 240, 232, 0.04) 1px, transparent 1px),
+          linear-gradient(rgba(244, 240, 232, 0.035) 1px, transparent 1px),
+          radial-gradient(circle at 78% 8%, rgba(255, 77, 61, 0.18), transparent 28%),
+          linear-gradient(135deg, #171511 0%, #10100f 46%, #18120f 100%);
+        background-size:
+          48px 48px,
+          48px 48px,
+          auto,
+          auto;
+        color: var(--ink);
+      }
+
+      button,
+      input {
+        font: inherit;
+      }
+
+      button {
+        display: inline-flex;
+        min-height: 42px;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 0 16px;
+        background: rgba(244, 240, 232, 0.08);
+        color: var(--ink);
+        cursor: pointer;
+        font-weight: 800;
+        transition:
+          border-color 160ms ease,
+          background 160ms ease,
+          transform 160ms ease;
+      }
+
+      button:hover:not(:disabled) {
+        border-color: rgba(244, 240, 232, 0.36);
+        background: rgba(244, 240, 232, 0.13);
+        transform: translateY(-1px);
+      }
+
+      button:disabled {
+        cursor: not-allowed;
+        opacity: 0.55;
+      }
+
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+
+      .layout {
+        width: min(1240px, calc(100% - 32px));
+        margin: 0 auto;
+        padding: 24px 0 38px;
+      }
+
+      .topbar {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 22px;
+        align-items: start;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 18px;
+        background: rgba(17, 16, 14, 0.72);
+        box-shadow: var(--shadow);
+        backdrop-filter: blur(18px);
+      }
+
+      .brand {
+        display: grid;
+        grid-template-columns: 54px minmax(0, 1fr);
+        gap: 15px;
+        align-items: start;
+      }
+
+      .mark {
+        display: grid;
+        width: 54px;
+        height: 54px;
+        place-items: center;
+        border: 1px solid rgba(255, 77, 61, 0.45);
+        border-radius: 8px;
+        background:
+          linear-gradient(135deg, rgba(255, 77, 61, 0.26), rgba(242, 184, 75, 0.12)),
+          #221613;
+        color: #fff7f2;
+        font-size: 18px;
+        font-weight: 950;
+        letter-spacing: 0;
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 10px;
+        color: var(--amber);
+        font-size: 11px;
+        font-weight: 900;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+      }
+
+      .eyebrow::before {
+        width: 28px;
+        height: 2px;
+        background: var(--red);
+        content: "";
+      }
+
+      h1 {
+        max-width: 820px;
+        font-size: clamp(32px, 5vw, 66px);
+        line-height: 0.94;
+        letter-spacing: 0;
+      }
+
+      .lede {
+        max-width: 700px;
+        margin-top: 14px;
+        color: var(--muted);
+        font-size: 15px;
+        line-height: 1.65;
+      }
+
+      .top-actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 10px;
+      }
+
+      .status {
+        display: inline-flex;
+        min-height: 42px;
+        align-items: center;
+        gap: 10px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 0 15px;
+        background: rgba(244, 240, 232, 0.08);
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 850;
+        white-space: nowrap;
+      }
+
+      .status::before {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--amber);
+        box-shadow: 0 0 0 5px rgba(242, 184, 75, 0.12);
+        content: "";
+      }
+
+      .status.connected::before {
+        background: var(--teal);
+        box-shadow: 0 0 0 5px rgba(47, 208, 180, 0.13);
+      }
+
+      .status.reconnecting::before {
+        background: var(--amber);
+      }
+
+      .danger {
+        border-color: rgba(255, 77, 61, 0.34);
+        color: #ffd5cf;
+      }
+
+      .ops-band {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(330px, 0.68fr);
+        gap: 18px;
+        margin-top: 18px;
+      }
+
+      .command,
+      .signal-board,
+      .metric,
+      .panel {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: rgba(24, 23, 20, 0.78);
+        box-shadow: var(--shadow);
+        backdrop-filter: blur(18px);
+      }
+
+      .command {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 16px;
+        align-items: end;
+        padding: 18px;
+      }
+
+      .field label {
+        display: block;
+        margin-bottom: 9px;
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 900;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      .video-input {
+        width: 100%;
+        height: 50px;
+        border: 1px solid rgba(244, 240, 232, 0.21);
+        border-radius: 8px;
+        padding: 0 15px;
+        background: rgba(0, 0, 0, 0.22);
+        color: var(--ink);
+        outline: none;
+      }
+
+      .video-input:focus {
+        border-color: rgba(47, 208, 180, 0.74);
+        box-shadow: 0 0 0 4px rgba(47, 208, 180, 0.12);
+      }
+
+      .video-input::placeholder {
+        color: #777068;
+      }
+
+      .primary {
+        min-height: 50px;
+        border-color: rgba(255, 77, 61, 0.6);
+        background: var(--red);
+        color: #fff8f5;
+      }
+
+      .signal-board {
+        display: grid;
+        gap: 14px;
+        min-height: 146px;
+        padding: 16px;
+        overflow: hidden;
+      }
+
+      .signal-title {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 900;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      .signal-title span:last-child {
+        color: var(--teal);
+      }
+
+      .waveform {
+        display: grid;
+        grid-template-columns: repeat(20, 1fr);
+        gap: 5px;
+        align-items: end;
+        min-height: 78px;
+      }
+
+      .waveform i {
+        display: block;
+        min-height: 16px;
+        border-radius: 3px 3px 0 0;
+        background: linear-gradient(180deg, var(--teal), rgba(115, 167, 255, 0.34));
+        opacity: 0.76;
+      }
+
+      .waveform i:nth-child(3n) {
+        height: 72%;
+        background: linear-gradient(180deg, var(--amber), rgba(242, 184, 75, 0.22));
+      }
+
+      .waveform i:nth-child(4n) {
+        height: 38%;
+      }
+
+      .waveform i:nth-child(5n) {
+        height: 92%;
+        background: linear-gradient(180deg, var(--red), rgba(255, 77, 61, 0.2));
+      }
+
+      .metrics {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        margin-top: 18px;
+      }
+
+      .metric {
+        position: relative;
+        min-height: 132px;
+        padding: 17px;
+        overflow: hidden;
+      }
+
+      .metric::after {
+        position: absolute;
+        inset: auto 16px 14px 16px;
+        height: 3px;
+        border-radius: 999px;
+        background: var(--teal);
+        content: "";
+      }
+
+      .metric:nth-child(2)::after {
+        background: var(--red);
+      }
+
+      .metric:nth-child(3)::after {
+        background: var(--amber);
+      }
+
+      .metric span {
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 900;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      .metric strong {
+        display: block;
+        margin-top: 18px;
+        font-size: clamp(34px, 5vw, 54px);
+        line-height: 0.9;
+      }
+
+      .metric small {
+        display: block;
+        margin-top: 10px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.08fr) minmax(330px, 0.92fr);
+        gap: 18px;
+        margin-top: 18px;
+      }
+
+      .panel {
+        min-height: 500px;
+        overflow: hidden;
+      }
+
+      .panel-header {
+        display: flex;
+        min-height: 66px;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        border-bottom: 1px solid var(--line);
+        padding: 18px;
+        background:
+          linear-gradient(90deg, rgba(244, 240, 232, 0.08), transparent),
+          rgba(0, 0, 0, 0.12);
+      }
+
+      h2 {
+        font-size: 15px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+
+      .panel-meta {
+        color: var(--muted);
+        font-size: 13px;
+        white-space: nowrap;
+      }
+
+      .list {
+        display: grid;
+        gap: 12px;
+        padding: 14px;
+      }
+
+      .issue,
+      .message,
+      .empty {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: rgba(244, 240, 232, 0.06);
+      }
+
+      .issue {
+        position: relative;
+        display: grid;
+        gap: 12px;
+        padding: 16px 16px 16px 18px;
+      }
+
+      .issue::before {
+        position: absolute;
+        inset: 12px auto 12px 0;
+        width: 4px;
+        border-radius: 0 999px 999px 0;
+        background: var(--blue);
+        content: "";
+      }
+
+      .issue.critical {
+        background: linear-gradient(90deg, rgba(255, 77, 61, 0.14), rgba(244, 240, 232, 0.05));
+      }
+
+      .issue.critical::before {
+        background: var(--red);
+      }
+
+      .issue.high::before {
+        background: var(--amber);
+      }
+
+      .issue.medium::before {
+        background: var(--blue);
+      }
+
+      .issue.low::before {
+        background: var(--green);
+      }
+
+      .issue-top,
+      .message-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 14px;
+      }
+
+      .category {
+        color: var(--ink);
+        font-size: 15px;
+        font-weight: 900;
+        text-transform: capitalize;
+      }
+
+      .severity {
+        flex: 0 0 auto;
+        border-radius: 999px;
+        padding: 5px 9px;
+        font-size: 11px;
+        font-weight: 950;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+
+      .severity.critical {
+        background: var(--red-soft);
+        color: #ffb7ae;
+      }
+
+      .severity.high {
+        background: var(--amber-soft);
+        color: #ffd88e;
+      }
+
+      .severity.medium {
+        background: var(--blue-soft);
+        color: #c8dcff;
+      }
+
+      .severity.low {
+        background: var(--green-soft);
+        color: #c5f5bf;
+      }
+
+      .issue-counts {
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .action {
+        color: #e6ded3;
+        font-size: 14px;
+        line-height: 1.55;
+      }
+
+      .samples {
+        display: grid;
+        gap: 8px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .samples li {
+        border-left: 2px solid rgba(244, 240, 232, 0.24);
+        padding-left: 10px;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.45;
+      }
+
+      .message {
+        position: relative;
+        padding: 14px;
+      }
+
+      .message::before {
+        position: absolute;
+        top: 16px;
+        left: -1px;
+        width: 3px;
+        height: 24px;
+        border-radius: 0 999px 999px 0;
+        background: rgba(244, 240, 232, 0.28);
+        content: "";
+      }
+
+      .message strong {
+        display: block;
+        color: var(--ink);
+        font-size: 14px;
+      }
+
+      .message time {
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .message p {
+        margin-top: 8px;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+      }
+
+      .message.complaint {
+        border-color: rgba(242, 184, 75, 0.3);
+        background: rgba(242, 184, 75, 0.08);
+      }
+
+      .message.complaint::before {
+        background: var(--amber);
+      }
+
+      .message.alert {
+        border-color: rgba(255, 77, 61, 0.38);
+        background: rgba(255, 77, 61, 0.1);
+      }
+
+      .message.alert::before {
+        background: var(--red);
+      }
+
+      .empty {
+        padding: 30px;
+        background:
+          repeating-linear-gradient(
+            -45deg,
+            rgba(244, 240, 232, 0.04) 0,
+            rgba(244, 240, 232, 0.04) 1px,
+            transparent 1px,
+            transparent 9px
+          ),
+          rgba(244, 240, 232, 0.045);
+        text-align: center;
+      }
+
+      .empty strong {
+        display: block;
+        color: var(--ink);
+        font-size: 15px;
+      }
+
+      .empty span {
+        display: block;
+        max-width: 420px;
+        margin: 8px auto 0;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.45;
+      }
+
+      @media (max-width: 980px) {
+        .topbar,
+        .ops-band,
+        .grid {
+          grid-template-columns: 1fr;
+        }
+
+        .top-actions {
+          justify-content: flex-start;
+        }
+      }
+
+      @media (max-width: 720px) {
+        .layout {
+          width: min(100% - 24px, 1240px);
+          padding-top: 12px;
+        }
+
+        .brand,
+        .command,
+        .issue-top,
+        .message-top {
+          grid-template-columns: 1fr;
+        }
+
+        .brand,
+        .issue-top,
+        .message-top {
+          display: grid;
+        }
+
+        .metrics {
+          grid-template-columns: 1fr;
+        }
+
+        .panel {
+          min-height: 0;
+        }
+
+        .panel-header {
+          align-items: flex-start;
+          flex-direction: column;
+          gap: 6px;
+        }
+
+        button {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <main class="layout">
+      <header class="topbar">
+        <div class="brand">
+          <div class="mark" aria-hidden="true">YT</div>
+          <div>
+            <div class="eyebrow">Live chat operations</div>
+            <h1>Complaint signal command center</h1>
+            <p class="lede">
+              Track livestream chat friction in real time, separate isolated noise
+              from clustered complaints, and keep the moderation room pointed at
+              what actually needs attention.
+            </p>
+          </div>
+        </div>
+        <div class="top-actions" aria-label="Dashboard actions">
+          <span id="status" class="status">Connecting</span>
+          <button id="reset" class="danger" type="button">Reset issues</button>
+        </div>
+      </header>
+
+      <section class="ops-band" aria-label="Monitoring controls">
+        <form class="command" id="videoForm">
+          <div class="field">
+            <label for="videoId">Monitor target</label>
+            <input
+              id="videoId"
+              class="video-input"
+              type="text"
+              placeholder="YouTube video ID"
+              autocomplete="off"
+              spellcheck="false"
+            />
+          </div>
+          <button id="applyVideo" class="primary" type="submit">Apply</button>
+        </form>
+
+        <div class="signal-board" aria-hidden="true">
+          <div class="signal-title">
+            <span>Signal density</span>
+            <span>stream telemetry</span>
+          </div>
+          <div class="waveform">
+            <i style="height: 28%"></i><i style="height: 55%"></i><i></i>
+            <i></i><i></i><i style="height: 48%"></i><i style="height: 64%"></i>
+            <i></i><i style="height: 30%"></i><i></i><i style="height: 58%"></i>
+            <i></i><i></i><i style="height: 44%"></i><i></i><i></i>
+            <i style="height: 40%"></i><i></i><i style="height: 62%"></i><i></i>
+          </div>
+        </div>
+      </section>
+
+      <section class="metrics" aria-label="Issue summary">
+        <div class="metric">
+          <span>Open issues</span>
+          <strong id="openIssuesCount">0</strong>
+          <small>Grouped by complaint category</small>
+        </div>
+        <div class="metric">
+          <span>Critical</span>
+          <strong id="criticalIssuesCount">0</strong>
+          <small>Immediate review queue</small>
+        </div>
+        <div class="metric">
+          <span>Reports</span>
+          <strong id="totalReportsCount">0</strong>
+          <small>Across active clusters</small>
+        </div>
+      </section>
+
+      <section class="grid">
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Detected Issues</h2>
+            <span id="issuesMeta" class="panel-meta">Waiting for data</span>
+          </div>
+          <div id="issues" class="list"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Recent Events</h2>
+            <span id="eventsMeta" class="panel-meta">Live feed</span>
+          </div>
+          <div id="events" class="list"></div>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const issuesEl = document.getElementById("issues");
+      const eventsEl = document.getElementById("events");
+      const statusEl = document.getElementById("status");
+      const resetButton = document.getElementById("reset");
+      const videoForm = document.getElementById("videoForm");
+      const videoIdInput = document.getElementById("videoId");
+      const applyVideoButton = document.getElementById("applyVideo");
+      const openIssuesCountEl = document.getElementById("openIssuesCount");
+      const criticalIssuesCountEl = document.getElementById("criticalIssuesCount");
+      const totalReportsCountEl = document.getElementById("totalReportsCount");
+      const issuesMetaEl = document.getElementById("issuesMeta");
+      const eventsMetaEl = document.getElementById("eventsMeta");
+
+      const issues = new Map();
+
+      function setStatus(text, mode) {
+        statusEl.textContent = text;
+        statusEl.classList.remove("connected", "reconnecting");
+        statusEl.classList.add(mode === "connected" ? "connected" : "reconnecting");
+      }
+
+      function setStreamWaiting(text) {
+        setStatus(`App connected - ${text}`, "reconnecting");
+      }
+
+      function setStreamLive() {
+        setStatus("App connected - stream live", "connected");
+      }
+
+      function humanCategory(category) {
+        return category.replaceAll("_", " ");
+      }
+
+      function severityRank(severity) {
+        return { critical: 4, high: 3, medium: 2, low: 1 }[severity] || 0;
+      }
+
+      function formatNumber(value) {
+        return new Intl.NumberFormat().format(value);
+      }
+
+      function updateSummary(sortedIssues) {
+        const criticalCount = sortedIssues.filter(
+          (issue) => issue.severity === "critical"
+        ).length;
+        const totalReports = sortedIssues.reduce(
+          (sum, issue) => sum + Number(issue.count || 0),
+          0
+        );
+
+        openIssuesCountEl.textContent = formatNumber(sortedIssues.length);
+        criticalIssuesCountEl.textContent = formatNumber(criticalCount);
+        totalReportsCountEl.textContent = formatNumber(totalReports);
+        issuesMetaEl.textContent =
+          sortedIssues.length === 0
+            ? "No active issues"
+            : `${formatNumber(sortedIssues.length)} active`;
+      }
+
+      function renderIssues() {
+        const sorted = [...issues.values()].sort(
+          (a, b) => severityRank(b.severity) - severityRank(a.severity)
+        );
+
+        updateSummary(sorted);
+
+        if (sorted.length === 0) {
+          issuesEl.innerHTML = `
+            <div class="empty">
+              <strong>No issue clusters detected</strong>
+              <span>Complaint patterns will land here once chat activity crosses your detection thresholds.</span>
+            </div>
+          `;
+          return;
+        }
+
+        issuesEl.innerHTML = sorted
+          .map((issue) => {
+            const samples = issue.samples
+              .map((sample) => `<li>${escapeHtml(sample)}</li>`)
+              .join("");
+            const severity = escapeHtml(issue.severity || "low");
+
+            return `
+              <article class="issue ${severity}">
+                <div class="issue-top">
+                  <span class="category">${escapeHtml(humanCategory(issue.category))}</span>
+                  <span class="severity ${severity}">${severity}</span>
+                </div>
+                <div class="issue-counts">
+                  ${formatNumber(issue.recentCount)} recent, ${formatNumber(issue.count)} total
+                </div>
+                <p class="action">${escapeHtml(issue.suggestedAction)}</p>
+                <ul class="samples">${samples}</ul>
+              </article>
+            `;
+          })
+          .join("");
+      }
+
+      function addEvent(title, body, type = "") {
+        const node = document.createElement("article");
+        node.className = `message ${type}`;
+        node.innerHTML = `
+          <div class="message-top">
+            <strong>${escapeHtml(title)}</strong>
+            <time>${new Intl.DateTimeFormat([], {
+              hour: "2-digit",
+              minute: "2-digit",
+              second: "2-digit"
+            }).format(new Date())}</time>
+          </div>
+          <p>${escapeHtml(body)}</p>
+        `;
+
+        eventsEl.prepend(node);
+
+        while (eventsEl.children.length > 30) {
+          eventsEl.removeChild(eventsEl.lastChild);
+        }
+
+        eventsMetaEl.textContent = `${eventsEl.children.length} recent`;
+      }
+
+      function formatSystemEvent(data) {
+        const message = data?.message;
+
+        if (message === "YouTube stream disconnected. Reconnecting from stream event.") {
+          const seconds = Math.max(1, Math.round((Number(data.reconnectInMs) || 0) / 1000));
+          return {
+            title: "Stream refresh",
+            body: `Connection rotated normally. Resuming in ${seconds}s.`,
+            hidden: data.reason === "end"
+          };
+        }
+
+        if (message === "No active live chat for current video. Waiting for video ID change.") {
+          return {
+            title: "Waiting for live chat",
+            body: "This video does not have an active live chat right now."
+          };
+        }
+
+        if (message === "Switched monitored video ID") {
+          return {
+            title: "Monitor target updated",
+            body: `Now watching ${data.videoId || "the selected video"}.`
+          };
+        }
+
+        if (message === "Livestream appears to be offline") {
+          return {
+            title: "Livestream offline",
+            body: "The stream is offline, so monitoring is paused for this video."
+          };
+        }
+
+        if (message === "YouTube live chat is no longer monitorable. Waiting for video ID change.") {
+          return {
+            title: "Monitoring paused",
+            body: data.reason
+              ? `YouTube reported ${data.reason}. Choose another video to resume.`
+              : "Choose another video to resume."
+          };
+        }
+
+        return {
+          title: "System update",
+          body: typeof message === "string" ? message : JSON.stringify(data)
+        };
+      }
+
+      function renderEmptyEvents() {
+        if (eventsEl.children.length > 0) return;
+
+        eventsEl.innerHTML = `
+          <div class="empty">
+            <strong>No stream events yet</strong>
+            <span>Connection, chat, complaint, and alert activity will flow into this feed.</span>
+          </div>
+        `;
+      }
+
+      function clearEventEmptyState() {
+        const empty = eventsEl.querySelector(".empty");
+        if (empty) empty.remove();
+      }
+
+      function escapeHtml(value) {
+        return String(value)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;")
+          .replaceAll("'", "&#039;");
+      }
+
+      async function loadIssues() {
+        const res = await fetch("/issues");
+        const data = await res.json();
+
+        issues.clear();
+        for (const issue of data) {
+          issues.set(issue.category, issue);
+        }
+
+        renderIssues();
+      }
+
+      resetButton.addEventListener("click", async () => {
+        await fetch("/issues/reset", { method: "POST" });
+        issues.clear();
+        renderIssues();
+        clearEventEmptyState();
+        addEvent("Issues reset", "Issue history cleared.");
+      });
+
+      async function loadMonitoredVideoId() {
+        try {
+          const res = await fetch("/monitor/video");
+          if (!res.ok) return;
+          const data = await res.json();
+          if (data.videoId != null) videoIdInput.value = data.videoId;
+        } catch {
+          /* noop */
+        }
+      }
+
+      async function applyVideoId() {
+        const videoId = videoIdInput.value.trim();
+        if (!videoId) {
+          clearEventEmptyState();
+          addEvent("Video ID required", "Enter a YouTube video ID first.");
+          return;
+        }
+
+        applyVideoButton.disabled = true;
+        try {
+          const res = await fetch("/monitor/video", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ videoId })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            clearEventEmptyState();
+            addEvent(
+              "Video ID rejected",
+              data.error || `Request failed (${res.status})`
+            );
+            return;
+          }
+          videoIdInput.value = data.videoId || videoId;
+          clearEventEmptyState();
+          addEvent("Video ID updated", `Monitoring ${videoIdInput.value}`);
+        } catch (err) {
+          clearEventEmptyState();
+          addEvent(
+            "Video ID update failed",
+            err instanceof Error ? err.message : "Request failed"
+          );
+        } finally {
+          applyVideoButton.disabled = false;
+        }
+      }
+
+      videoForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        applyVideoId();
+      });
+
+      const source = new EventSource("/events");
+
+      source.addEventListener("connected", () => {
+        setStreamWaiting("stream syncing");
+        loadIssues();
+        loadMonitoredVideoId();
+      });
+
+      source.addEventListener("chat_message", (event) => {
+        const data = JSON.parse(event.data);
+        setStreamLive();
+        clearEventEmptyState();
+        addEvent("Chat", `${data.author}: ${data.message}`);
+      });
+
+      source.addEventListener("complaint", (event) => {
+        const data = JSON.parse(event.data);
+        clearEventEmptyState();
+        addEvent(
+          "Complaint detected",
+          `${data.category} (${data.source}, ${Math.round(data.confidence * 100)}%): ${data.author}: ${data.message}`,
+          "complaint"
+        );
+      });
+
+      source.addEventListener("issue_update", (event) => {
+        const issue = JSON.parse(event.data);
+        issues.set(issue.category, issue);
+        renderIssues();
+      });
+
+      source.addEventListener("alert", (event) => {
+        const issue = JSON.parse(event.data);
+        clearEventEmptyState();
+        addEvent(
+          "Critical alert",
+          `${issue.category}: ${issue.recentCount} recent reports. ${issue.suggestedAction}`,
+          "alert"
+        );
+      });
+
+      source.addEventListener("system", (event) => {
+        const data = JSON.parse(event.data);
+
+        if (data?.message === "No active live chat for current video. Waiting for video ID change.") {
+          setStreamWaiting("no active live chat");
+        } else if (data?.message === "Switched monitored video ID") {
+          setStreamWaiting("switching video");
+        } else if (data?.message === "Livestream appears to be offline") {
+          setStreamWaiting("livestream offline");
+        } else if (
+          data?.message === "YouTube stream disconnected. Reconnecting from stream event."
+        ) {
+          const seconds = Math.max(1, Math.round((Number(data.reconnectInMs) || 0) / 1000));
+          setStreamWaiting(`reconnecting in ${seconds}s`);
+        }
+
+        const systemEvent = formatSystemEvent(data);
+        if (!systemEvent.hidden) {
+          clearEventEmptyState();
+          addEvent(systemEvent.title, systemEvent.body);
+        }
+      });
+
+      source.onerror = () => {
+        setStatus("App connection reconnecting", "reconnecting");
+      };
+
+      renderIssues();
+      renderEmptyEvents();
+    </script>
+  </body>
+</html>
