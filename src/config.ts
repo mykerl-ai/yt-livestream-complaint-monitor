@@ -27,8 +27,8 @@ export const config = {
   port: optionalNumber("PORT", 4000),
   corsOrigin: process.env.CORS_ORIGIN || "*",
 
-  alertMinRecentCount: optionalNumber("ALERT_MIN_RECENT_COUNT", 5),
-  alertWindowSeconds: optionalNumber("ALERT_WINDOW_SECONDS", 60),
+  alertMinRecentCount: optionalNumber("ALERT_MIN_RECENT_COUNT", 2),
+  alertWindowSeconds: optionalNumber("ALERT_WINDOW_SECONDS", 30),
 
   telegramBotToken: process.env.TELEGRAM_BOT_TOKEN?.trim() || "",
   telegramChatId: process.env.TELEGRAM_CHAT_ID?.trim() || "",
